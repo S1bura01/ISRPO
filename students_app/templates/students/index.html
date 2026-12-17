@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Система учёта студентов (Вариант 5)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fa; }
+    .box { max-width: 960px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #eef2f7; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>Система учёта студентов</h2>
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Поиск по ФИО...">
+    <select name="group">
+      <option value="">Группа: Все</option>
+      {% for g in groups %}
+        <option value="{{ g.code }}" {% if pref.group_code == g.code %}selected{% endif %}>{{ g.code }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" step="0.05" min="2.0" max="5.0" name="min_gpa" value="{{ pref.min_gpa }}">
+    <select name="sort">
+      <option value="-gpa" {% if pref.sort_by == "-gpa" %}selected{% endif %}>По баллу (убыв.)</option>
+      <option value="gpa" {% if pref.sort_by == "gpa" %}selected{% endif %}>По баллу (возр.)</option>
+      <option value="last_name" {% if pref.sort_by == "last_name" %}selected{% endif %}>По фамилии (А–Я)</option>
+    </select>
+    <button type="submit">Применить</button>
+  </form>
+  <p>Показано записей: {{ students|length }} из {{ total_count }}</p>
+  <table>
+    <thead>
+      <tr><th>№</th><th>ФИО</th><th>Группа</th><th>GPA</th><th>Статус</th></tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ s.last_name }} {{ s.first_name }} {{ s.patronymic }}</td>
+        <td>{{ s.group.code }}</td>
+        <td>{{ s.gpa }}</td>
+        <td>{% if s.is_active %}Активен{% else %}Неактивен{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
